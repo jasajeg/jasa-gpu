@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>General-Purpose Processor (VHDL &amp; FPGA) Project</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 1.5rem 2rem;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: 2rem;
+      color: #fff;
+    }
+    header p {
+      margin: 0 auto;
+      max-width: 720px;
+      color: var(--muted);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+    }
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+    }
+    nav a:hover { background: rgba(56, 189, 248, 0.12); }
+    main {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 4rem;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+    h2 {
+      margin-top: 0;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    h3 { color: #f8fafc; margin-top: 1.5rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      display: block;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #0f172a;
+      color: var(--accent);
+    }
+    code {
+      background: #0f172a;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      color: #7dd3fc;
+    }
+    .figure-placeholder {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.5rem;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>General-Purpose Processor Design</h1>
+    <p>Design and simulation of a simple general-purpose processor using VHDL, Quartus II, and an FPGA board — featuring 2 latches, an FSM, a 4:16 decoder, 3 ALU configurations, and seven-segment display decoders.</p>
+  </header>
+
+  <nav>
+    <a href="#intro">Introduction</a>
+    <a href="#components">Components</a>
+    <a href="#alu1">ALU 1</a>
+    <a href="#alu2">ALU 2</a>
+    <a href="#alu3">ALU 3</a>
+    <a href="#conclusion">Conclusion</a>
+  </nav>
+
+  <main>
+    <section id="intro">
+      <h2>1. Introduction</h2>
+      <p>The purpose of this project was to design and simulate a simple general-purpose processor using VHDL, Quartus II, and an FPGA board. The design consists of two latches, a finite state machine (FSM), a 4:16 decoder, an arithmetic logic unit (ALU), and variations of seven-segment decoders.</p>
+      <p>The processor takes in two 8-bit binary inputs (two 2-digit hexadecimal values), <code>A</code> and <code>B</code>, and passes them to <code>Latch 1</code> and <code>Latch 2</code>. On the rising edge of the clock, the latches store these values and pass them to the ALU. Simultaneously, the FSM cycles through states 0 to 8 with the corresponding student number digits. The state values enter the 4:16 decoder, which outputs a 16-bit binary microcode value to the ALU to select the arithmetic or Boolean operation. The 8-bit result is split into two 4-bit outputs (<code>R1</code> and <code>R2</code>) plus a 1-bit negative flag (<code>neg</code>), and displayed on seven-segment decoders.</p>
+    </section>
+
+    <section id="components">
+      <h2>2. Components</h2>
+
+      <h3>Latch 1 and Latch 2</h3>
+      <p>Both identical latches temporarily store the 8-bit inputs <code>A</code> and <code>B</code> on the rising edge of the clock and lock them into the ALU until the next rising edge. When <code>Resetn</code> is low, the output resets to zero.</p>
+      <table>
+        <thead>
+          <tr><th>Resetn</th><th>Clock</th><th>A (8-bit Input)</th><th>Q (8-bit Output)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td>X</td><td>X</td><td><code>00000000</code></td></tr>
+          <tr><td>1</td><td>0, 1, or ↓</td><td>X</td><td><code>Q_prev</code></td></tr>
+          <tr><td>1</td><td>↑ (Rising Edge)</td><td>A</td><td><code>A</code></td></tr>
+        </tbody>
+      </table>
+      <div class="figure-placeholder">Figure 1.0 / 1.1: Add <code>images/latch-block.png</code> and <code>images/latch-waveform.png</code> here</div>
+
+      <h3>Finite State Machine (FSM)</h3>
+      <p>On each rising edge of the clock, the FSM cycles through states 0 to 8 before returning to 0. It outputs two 4-bit values: <code>current_state</code> (sent to the decoder) and <code>student_id</code> (sent to the ALU and a seven-segment display).</p>
+      <table>
+        <thead>
+          <tr><th>Present State</th><th>Next State</th><th>current_state[3..0]</th><th>student_id[3..0] (Decimal)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>s0</td><td>s1</td><td><code>0000</code></td><td><code>0101</code> (5)</td></tr>
+          <tr><td>s1</td><td>s2</td><td><code>0001</code></td><td><code>0000</code> (0)</td></tr>
+          <tr><td>s2</td><td>s3</td><td><code>0010</code></td><td><code>0001</code> (1)</td></tr>
+          <tr><td>s3</td><td>s4</td><td><code>0011</code></td><td><code>0011</code> (3)</td></tr>
+          <tr><td>s4</td><td>s5</td><td><code>0100</code></td><td><code>0111</code> (7)</td></tr>
+          <tr><td>s5</td><td>s6</td><td><code>0101</code></td><td><code>0001</code> (1)</td></tr>
+          <tr><td>s6</td><td>s7</td><td><code>0110</code></td><td><code>0101</code> (5)</td></tr>
+          <tr><td>s7</td><td>s8</td><td><code>0111</code></td><td><code>0011</code> (3)</td></tr>
+          <tr><td>s8</td><td>s0</td><td><code>1000</code></td><td><code>0100</code> (4)</td></tr>
+        </tbody>
+      </table>
+      <div class="figure-placeholder">Figure 2.0 / 2.1: Add <code>images/fsm-block.png</code> and <code>images/fsm-waveform.png</code> here</div>
+
+      <h3>4:16 Decoder</h3>
+      <p>The decoder takes the 4-bit <code>current_state</code> from the FSM and outputs a 16-bit one-hot microcode value for the ALU. When enable (<code>En</code>) is low, all outputs are 0.</p>
+      <table>
+        <thead>
+          <tr><th>En</th><th>w[3..0] (Input State)</th><th>y[15..0] (16-bit Microcode Output)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td>XXXX</td><td><code>0000000000000000</code></td></tr>
+          <tr><td>1</td><td><code>0000</code> (0)</td><td><code>0000000000000001</code></td></tr>
+          <tr><td>1</td><td><code>0001</code> (1)</td><td><code>0000000000000010</code></td></tr>
+          <tr><td>1</td><td><code>0010</code> (2)</td><td><code>0000000000000100</code></td></tr>
+          <tr><td>1</td><td><code>0011</code> (3)</td><td><code>0000000000001000</code></td></tr>
+          <tr><td>1</td><td><code>0100</code> (4)</td><td><code>0000000000010000</code></td></tr>
+          <tr><td>1</td><td><code>0101</code> (5)</td><td><code>0000000000100000</code></td></tr>
+          <tr><td>1</td><td><code>0110</code> (6)</td><td><code>0000000001000000</code></td></tr>
+          <tr><td>1</td><td><code>0111</code> (7)</td><td><code>0000000010000000</code></td></tr>
+          <tr><td>1</td><td><code>1000</code> (8)</td><td><code>0000000100000000</code></td></tr>
+          <tr><td>1</td><td><code>1001–1111</code></td><td><code>0000000000000000</code> (Unused)</td></tr>
+        </tbody>
+      </table>
+      <div class="figure-placeholder">Figure 3.0 / 3.1: Add <code>images/decoder-block.png</code> and <code>images/decoder-waveform.png</code> here</div>
+    </section>
+
+    <section id="alu1">
+      <h2>3. ALU 1</h2>
+      <p>ALU_1 performs 9 arithmetic/Boolean operations on the 8-bit inputs <code>A</code> and <code>B</code> based on the 16-bit microcode <code>OP[15..0]</code> on the rising edge of the clock. Test inputs shown in the waveform: <code>A = 0x15</code>, <code>B = 0x34</code>.</p>
+      <table>
+        <thead>
+          <tr><th>State</th><th>Microcode (OP[15..0])</th><th>Operation</th><th>Expected [R2 + R1]</th><th>Neg</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td><code>0000000000000001</code></td><td>A + B (ADD)</td><td><code>49</code> (0100 1001)</td><td>0</td></tr>
+          <tr><td>1</td><td><code>0000000000000010</code></td><td>A - B (SUB)</td><td><code>1F</code> (0001 1111)</td><td>1</td></tr>
+          <tr><td>2</td><td><code>0000000000000100</code></td><td>NOT A</td><td><code>EA</code> (1110 1010)</td><td>0</td></tr>
+          <tr><td>3</td><td><code>0000000000001000</code></td><td>A NAND B</td><td><code>EB</code> (1110 1011)</td><td>0</td></tr>
+          <tr><td>4</td><td><code>0000000000010000</code></td><td>A NOR B</td><td><code>CA</code> (1100 1010)</td><td>0</td></tr>
+          <tr><td>5</td><td><code>0000000000100000</code></td><td>A AND B</td><td><code>14</code> (0001 0100)</td><td>0</td></tr>
+          <tr><td>6</td><td><code>0000000001000000</code></td><td>A XOR B</td><td><code>21</code> (0010 0001)</td><td>0</td></tr>
+          <tr><td>7</td><td><code>0000000010000000</code></td><td>A OR B</td><td><code>35</code> (0011 0101)</td><td>0</td></tr>
+          <tr><td>8</td><td><code>0000000100000000</code></td><td>A XNOR B</td><td><code>DE</code> (1101 1110)</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <div class="figure-placeholder">Figure 4.0–4.2: Add <code>images/alu1-schematic.png</code> and <code>images/alu1-waveform.png</code> here</div>
+    </section>
+
+    <section id="alu2">
+      <h2>4. ALU 2</h2>
+      <p>ALU_2 keeps all ports and interconnections identical to ALU_1 while modifying the internal VHDL operations to Set D.</p>
+      <table>
+        <thead>
+          <tr><th>State</th><th>Microcode (OP[15..0])</th><th>Assigned Operation (Set D)</th><th>Expected [R2 + R1]</th><th>Neg</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td><code>0000000000000001</code></td><td>Shift A right by 2 bits, input bit = 1 (SHR)</td><td><code>C5</code> (1100 0101)</td><td>0</td></tr>
+          <tr><td>1</td><td><code>0000000000000010</code></td><td>Difference of A and B, then increment by 4</td><td><code>1B</code> (0001 1011)</td><td>1</td></tr>
+          <tr><td>2</td><td><code>0000000000000100</code></td><td>Greater value of A and B: Max(A, B)</td><td><code>34</code> (0011 0100)</td><td>0</td></tr>
+          <tr><td>3</td><td><code>0000000000001000</code></td><td>Replace upper 4 bits of A with lower 4 bits of B</td><td><code>45</code> (0100 0101)</td><td>0</td></tr>
+          <tr><td>4</td><td><code>0000000000010000</code></td><td>Increment A by 1</td><td><code>16</code> (0001 0110)</td><td>0</td></tr>
+          <tr><td>5</td><td><code>0000000000100000</code></td><td>ANDing A and B</td><td><code>14</code> (0001 0100)</td><td>0</td></tr>
+          <tr><td>6</td><td><code>0000000001000000</code></td><td>Invert the upper 4 bits of A</td><td><code>E5</code> (1110 0101)</td><td>0</td></tr>
+          <tr><td>7</td><td><code>0000000010000000</code></td><td>Rotate B to the left by 3 bits (ROL)</td><td><code>A1</code> (1010 0001)</td><td>0</td></tr>
+          <tr><td>8</td><td><code>0000000100000000</code></td><td>Show null on the output</td><td><code>00</code> (0000 0000)</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <div class="figure-placeholder">Figure 5.0–5.2: Add <code>images/alu2-schematic.png</code> and <code>images/alu2-waveform.png</code> here</div>
+    </section>
+
+    <section id="alu3">
+      <h2>5. ALU 3</h2>
+      <p>ALU_3 determines whether either hexadecimal digit of input <code>B</code> (<code>B[7..4]</code> or <code>B[3..0]</code>) is greater than the current <code>student_id</code> digit from the FSM: <code>(B[7..4] &gt; student_id[3..0]) OR (B[3..0] &gt; student_id[3..0])</code>. The single-bit <code>yn</code> output drives a modified seven-segment decoder (<code>ssegyn</code>) to display <strong>y</strong> or <strong>n</strong>.</p>
+      <table>
+        <thead>
+          <tr><th>State</th><th>Microcode (OP[15..0])</th><th>student_id[3..0]</th><th>Digit of B (3 or 4) &gt; student_id?</th><th>Expected "yn"</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td><code>0000000000000001</code></td><td>5 (<code>0101</code>)</td><td>No</td><td>n</td></tr>
+          <tr><td>1</td><td><code>0000000000000010</code></td><td>0 (<code>0000</code>)</td><td>Yes (3, 4)</td><td>y</td></tr>
+          <tr><td>2</td><td><code>0000000000000100</code></td><td>1 (<code>0001</code>)</td><td>Yes (3, 4)</td><td>y</td></tr>
+          <tr><td>3</td><td><code>0000000000001000</code></td><td>3 (<code>0011</code>)</td><td>Yes (4)</td><td>y</td></tr>
+          <tr><td>4</td><td><code>0000000000010000</code></td><td>7 (<code>0111</code>)</td><td>No</td><td>n</td></tr>
+          <tr><td>5</td><td><code>0000000000100000</code></td><td>1 (<code>0001</code>)</td><td>Yes (3, 4)</td><td>y</td></tr>
+          <tr><td>6</td><td><code>0000000001000000</code></td><td>5 (<code>0101</code>)</td><td>No</td><td>n</td></tr>
+          <tr><td>7</td><td><code>0000000010000000</code></td><td>3 (<code>0011</code>)</td><td>Yes (4)</td><td>y</td></tr>
+          <tr><td>8</td><td><code>0000000100000000</code></td><td>4 (<code>0100</code>)</td><td>No</td><td>n</td></tr>
+        </tbody>
+      </table>
+      <div class="figure-placeholder">Figure 6.0–6.2: Add <code>images/alu3-schematic.png</code> and <code>images/alu3-waveform.png</code> here</div>
+    </section>
+
+    <section id="conclusion">
+      <h2>6. Conclusion</h2>
+      <p>A simple General-Purpose Processor was successfully designed, simulated in Quartus II, and verified across three ALU configurations. By integrating two 8-bit storage registers (<code>latch1</code>), a Moore-based up-counter FSM, a 4-to-16 microcode decoder (<code>decod4x16new</code>), and the ALU cores with seven-segment display decoders, the processor executed all required arithmetic, logical, bit-manipulation, and comparator operations in sequence. Across every problem set, the simulated waveforms and hardware outputs matched the expected hand-calculated values.</p>
+      <p>Key takeaways included ensuring proper synchronization and bus alignment between subsystems—particularly matching the 16-bit decoder microcode ordering (<code>OP[15..0]</code>) to the ALU's CASE statements and keeping the FSM cycling cleanly as a 0-to-8 up-counter—as well as adapting the seven-segment decoder (<code>ssegyn</code>) to output custom status indicators (<code>y</code>/<code>n</code>) driven by live FSM state data.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built with VHDL &amp; Quartus II &bull; Hosted on GitHub Pages</p>
+  </footer>
+
+</body>
+</html>
+```[cite: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+
